@@ -1,0 +1,416 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>رفيق — بيقعد معاك لحد ما تخلص</title>
+<meta name="description" content="رفيق: جلسات تركيز، خطة يوم، وعدّاد إنجاز — شغل من غير نت، ورفيق صغير بيقعد معاك لحد ما تخلص.">
+<style>
+:root{
+  --bg:#f7f3e9;--card:#fffdf8;--ink:#1f2a24;--muted:#6b7b72;--line:#e3dccd;
+  --brand:#1f6b4f;--brand2:#2e8b67;--warn:#a33;--gold:#c9962f;
+  --shadow:0 6px 22px rgba(31,42,36,.08);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:"Segoe UI",Tahoma,"Noto Naskh Arabic",system-ui,sans-serif;line-height:1.6}
+.wrap{max-width:760px;margin:0 auto;padding:14px 14px 40px}
+header.top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 2px 14px}
+.brand{display:flex;align-items:center;gap:8px;font-weight:800;font-size:20px}
+.brand .dot{width:12px;height:12px;border-radius:50%;background:var(--brand)}
+.streak{background:#eaf3ee;color:var(--brand);border:1px solid #cfe3d8;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:16px;margin-bottom:14px}
+.stage{display:flex;flex-direction:column;align-items:center;gap:8px;padding:6px 0 2px}
+#pet{width:150px;height:150px;display:block}
+#pet .body{transition:transform .4s ease}
+.mood{font-size:14px;color:var(--muted);min-height:22px;text-align:center}
+.timer{font-size:52px;font-weight:800;letter-spacing:1px;font-variant-numeric:tabular-nums}
+.phase{font-size:14px;color:var(--brand);font-weight:700}
+.ring{width:210px;height:210px;position:relative;display:grid;place-items:center;margin:2px auto 0}
+.ring svg{position:absolute;inset:0;transform:rotate(-90deg)}
+.ring .mid{display:grid;place-items:center;gap:0}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row.center{justify-content:center}
+button{font:inherit;cursor:pointer;border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--ink);padding:10px 14px}
+button.primary{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:700}
+button.primary:active{transform:translateY(1px)}
+button.ghost{background:#fff}
+button.sm{padding:7px 11px;font-size:13px}
+button.danger{color:var(--warn);border-color:#eccfcf}
+h2{font-size:17px;margin:0 0 10px}
+h3{font-size:15px;margin:16px 0 8px}
+.fld{display:flex;flex-direction:column;gap:6px;flex:1;min-width:120px}
+.fld span{font-size:13px;color:var(--muted)}
+input,select{font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#fff;width:100%}
+.two{display:flex;gap:10px;flex-wrap:wrap}
+.three{display:flex;gap:10px;flex-wrap:wrap}
+.kpis{display:flex;gap:10px;flex-wrap:wrap}
+.kpi{flex:1;min-width:96px;background:#fbf8f1;border:1px solid var(--line);border-radius:14px;padding:10px 12px;text-align:center}
+.kpi b{display:block;font-size:22px}
+.kpi span{font-size:12px;color:var(--muted)}
+ul.tasks{list-style:none;padding:0;margin:0}
+ul.tasks li{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px dashed var(--line)}
+ul.tasks li:last-child{border-bottom:0}
+ul.tasks .t{flex:1}
+ul.tasks .t.done{text-decoration:line-through;color:var(--muted)}
+.badge{font-size:12px;color:var(--muted);background:#f3efe4;border-radius:999px;padding:2px 8px}
+.empty{color:var(--muted);font-size:14px;text-align:center;padding:14px 0}
+.hint{font-size:13px;color:var(--muted);margin:8px 0 0}
+.foot{text-align:center;color:var(--muted);font-size:12px;margin-top:18px}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:2px 0 12px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{white-space:nowrap;flex:0 0 auto}
+.tabs button.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+.hide{display:none!important}
+.toast{position:fixed;inset-inline:0;bottom:16px;margin:auto;width:max-content;max-width:90%;background:#1f2a24;color:#fff;padding:10px 16px;border-radius:999px;font-size:14px;opacity:0;transition:opacity .25s;pointer-events:none}
+.toast.show{opacity:.95}
+@media(max-width:420px){.timer{font-size:44px}.ring{width:190px;height:190px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand"><span class="dot"></span><span id="brandName">رفيق</span></div>
+    <div class="streak" id="streak">سلسلة: 0 يوم</div>
+  </header>
+
+  <div class="tabs" id="tabs">
+    <button class="on" data-tab="focus">التركيز</button>
+    <button data-tab="plan">خطة اليوم</button>
+    <button data-tab="stats">إحصائياتي</button>
+    <button data-tab="settings">الإعدادات</button>
+  </div>
+
+  <!-- التركيز -->
+  <section id="view-focus">
+    <div class="card">
+      <div class="stage">
+        <svg id="pet" viewBox="0 0 200 200" aria-label="رفيق">
+          <g class="body">
+            <ellipse cx="100" cy="150" rx="58" ry="16" fill="#000" opacity=".07"/>
+            <path d="M60 96c0-30 18-48 40-48s40 18 40 48v18c0 22-18 36-40 36s-40-14-40-36z" fill="#f0c987"/>
+            <path d="M62 70c-14-10-24-4-24 10s8 26 20 28" fill="#e0b06d"/>
+            <path d="M138 70c14-10 24-4 24 10s-8 26-20 28" fill="#e0b06d"/>
+            <ellipse cx="100" cy="112" rx="30" ry="24" fill="#fbe6bf"/>
+            <circle class="eye" cx="86" cy="96" r="5" fill="#3a2f24"/>
+            <circle class="eye" cx="114" cy="96" r="5" fill="#3a2f24"/>
+            <ellipse cx="100" cy="110" rx="7" ry="5" fill="#3a2f24"/>
+            <path d="M100 115v6" stroke="#3a2f24" stroke-width="2"/>
+            <path class="mouth" d="M92 124q8 6 16 0" stroke="#3a2f24" stroke-width="2" fill="none"/>
+            <circle cx="72" cy="116" r="7" fill="#f2a3a3" opacity=".55"/>
+            <circle cx="128" cy="116" r="7" fill="#f2a3a3" opacity=".55"/>
+            <g class="book" opacity=".9">
+              <rect x="74" y="150" width="52" height="10" rx="3" fill="#1f6b4f"/>
+              <rect x="78" y="144" width="44" height="7" rx="3" fill="#2e8b67"/>
+            </g>
+          </g>
+        </svg>
+        <div class="mood" id="mood">جاهز نبدأ؟</div>
+      </div>
+
+      <div class="ring">
+        <svg viewBox="0 0 120 120">
+          <circle cx="60" cy="60" r="52" fill="none" stroke="#e9e2d3" stroke-width="10"/>
+          <circle id="prog" cx="60" cy="60" r="52" fill="none" stroke="#1f6b4f" stroke-width="10"
+                  stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="326.7"/>
+        </svg>
+        <div class="mid">
+          <div class="timer" id="clock">25:00</div>
+          <div class="phase" id="phase">جلسة تركيز</div>
+        </div>
+      </div>
+
+      <div class="row center" style="margin-top:14px">
+        <button class="primary" id="startBtn">ابدأ</button>
+        <button class="ghost" id="pauseBtn">وقف مؤقت</button>
+        <button class="ghost" id="breakBtn">استراحة</button>
+        <button class="ghost sm" id="resetBtn">من الأول</button>
+      </div>
+      <p class="hint" id="sessionHint">كل جلسة = ٢٥ دقيقة شغل متواصل. خد استراحة ٥ دقايق بعدها.</p>
+    </div>
+  </section>
+
+  <!-- خطة اليوم -->
+  <section id="view-plan" class="hide">
+    <div class="card">
+      <h2>خطة اليوم</h2>
+      <div class="two">
+        <label class="fld"><span>المهمة</span><input id="taskName" placeholder="مثال: مراجعة الفصل التاني"></label>
+        <label class="fld" style="max-width:120px"><span>تقديرك (دقيقة)</span><input id="taskMin" inputmode="numeric" placeholder="25"></label>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <button class="primary" id="addTask">أضف المهمة</button>
+        <span class="badge" id="planCount">0 مهمة</span>
+      </div>
+      <p class="hint" id="taskErr" style="color:var(--warn)"></p>
+      <ul class="tasks" id="taskList"></ul>
+      <p class="empty hide" id="planEmpty">مفيش مهام لسه. اكتب أول حاجة عايز تخلصها النهاردة.</p>
+    </div>
+  </section>
+
+  <!-- إحصائياتي -->
+  <section id="view-stats" class="hide">
+    <div class="card">
+      <h2>إحصائياتي</h2>
+      <div class="kpis">
+        <div class="kpi"><b id="kMin">0</b><span>دقيقة تركيز النهاردة</span></div>
+        <div class="kpi"><b id="kSes">0</b><span>جلسات النهاردة</span></div>
+        <div class="kpi"><b id="kDone">0</b><span>مهام خلصت</span></div>
+      </div>
+      <h3>آخر ٧ أيام</h3>
+      <div class="row" id="bars" style="align-items:flex-end;height:120px;gap:8px"></div>
+      <h3>تقرير النهاردة</h3>
+      <div class="row">
+        <button class="ghost sm" id="copyReport">انسخ التقرير</button>
+        <button class="ghost sm" id="waReport">ابعته على واتساب</button>
+        <button class="ghost sm" id="csvBtn" data-export>نزّل CSV</button>
+      </div>
+      <p class="hint" id="reportBox" style="white-space:pre-line;background:#fbf8f1;border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:10px"></p>
+    </div>
+  </section>
+
+  <!-- الإعدادات -->
+  <section id="view-settings" class="hide">
+    <div class="card">
+      <h2>الإعدادات</h2>
+      <div class="two">
+        <label class="fld"><span>مدة الجلسة (دقيقة)</span><input id="setWork" inputmode="numeric"></label>
+        <label class="fld"><span>مدة الاستراحة (دقيقة)</span><input id="setBreak" inputmode="numeric"></label>
+      </div>
+      <div class="two" style="margin-top:10px">
+        <label class="fld"><span>اسم الرفيق</span><input id="setName"></label>
+        <label class="fld"><span>الصوت</span><select id="setSound"><option value="1">مفتوح</option><option value="0">مقفول</option></select></label>
+      </div>
+      <div class="row" style="margin-top:12px">
+        <button class="primary" id="saveSet">احفظ</button>
+        <button class="ghost sm" id="wipeBtn">امسح بياناتي</button>
+      </div>
+      <p class="hint">بياناتك محفوظة على جهازك بس. مفيش حساب ومفيش سيرفر — والتطبيق بيفتح من غير نت.</p>
+    </div>
+  </section>
+
+  <p class="foot">رفيق — بيقعد معاك لحد ما تخلص.</p>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+'use strict';
+var KEY='rafeek.v1';
+var D={name:'رفيق',work:25,brk:5,sound:1,tasks:[],days:{},streak:0,lastDay:''};
+function load(){try{var r=localStorage.getItem(KEY);if(r){var o=JSON.parse(r);if(o&&typeof o==='object')D=Object.assign(D,o)}}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}}
+function q(s){return document.querySelector(s)}
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function todayKey(){var d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
+function fmt(n){return (Math.round(n*10)/10).toLocaleString('en-US')}
+function toast(t){var n=q('#toast');n.textContent=t;n.classList.add('show');clearTimeout(n._t);n._t=setTimeout(function(){n.classList.remove('show')},1800)}
+
+/* ---------- الحالة اليومية ---------- */
+function day(){
+  var k=todayKey();
+  if(!D.days[k])D.days[k]={min:0,ses:0};
+  return D.days[k];
+}
+function touchStreak(){
+  var k=todayKey();
+  if(D.lastDay===k)return;
+  var y=new Date();y.setDate(y.getDate()-1);
+  var yk=y.getFullYear()+'-'+(y.getMonth()+1)+'-'+y.getDate();
+  D.streak=(D.lastDay===yk)?(D.streak||0)+1:1;
+  D.lastDay=k;save();
+}
+
+/* ---------- المؤقت ---------- */
+var T={mode:'work',left:D.work*60,total:D.work*60,running:false,int:null};
+function paintTimer(){
+  var m=Math.floor(T.left/60),s=T.left%60;
+  q('#clock').textContent=(m<10?'0':'')+m+':'+(s<10?'0':'')+s;
+  q('#phase').textContent=T.mode==='work'?'جلسة تركيز':'استراحة';
+  var frac=T.total?1-(T.left/T.total):1;
+  q('#prog').setAttribute('stroke-dashoffset',String(326.7*(1-frac)));
+  q('#startBtn').textContent=T.running?'شغّال':'ابدأ';
+}
+function setMode(mode){
+  T.mode=mode;
+  T.total=(mode==='work'?D.work:D.brk)*60;
+  T.left=T.total;
+  paintTimer();paintPet();
+}
+function tick(){
+  if(!T.running)return;
+  T.left--;
+  if(T.left<=0){
+    T.running=false;clearInterval(T.int);
+    if(T.mode==='work'){
+      var d=day();d.min+=D.work;d.ses+=1;touchStreak();save();
+      beep(880,0.18);setTimeout(function(){beep(1180,0.18)},220);
+      q('#mood').textContent='خلصت جلسة! خد استراحة ٥ دقايق.';
+      setMode('break');
+    }else{
+      beep(660,0.2);
+      q('#mood').textContent='يلا نكمّل — جلسة جديدة';
+      setMode('work');
+    }
+    paintStats();return;
+  }
+  paintTimer();
+}
+function start(){
+  if(T.running)return;
+  T.running=true;
+  touchStreak();
+  T.int=setInterval(tick,1000);
+  paintTimer();paintPet();
+  q('#mood').textContent=T.mode==='work'?'قاعدين مع بعض — ركّز بس':'استريح شوية، أنا هنا';
+}
+function pause(){T.running=false;clearInterval(T.int);paintTimer();paintPet();q('#mood').textContent='وقفة صغيرة — كمّل لما تكون جاهز'}
+q('#startBtn').onclick=start;
+q('#pauseBtn').onclick=pause;
+q('#breakBtn').onclick=function(){pause();setMode('break');q('#mood').textContent='استراحة — اشرب ماية'};
+q('#resetBtn').onclick=function(){pause();setMode('work');q('#mood').textContent='من الأول — يلا'};
+
+/* ---------- صوت ---------- */
+var AC=null;
+function beep(freq,dur){
+  if(!D.sound)return;
+  try{
+    AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+    var o=AC.createOscillator(),g=AC.createGain();
+    o.frequency.value=freq;o.type='sine';
+    g.gain.setValueAtTime(0.0001,AC.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.18,AC.currentTime+0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001,AC.currentTime+dur);
+    o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+dur+0.02);
+  }catch(e){}
+}
+
+/* ---------- الرفيق ---------- */
+function paintPet(){
+  var b=q('#pet').querySelector('.body');
+  if(T.running&&T.mode==='work'){b.style.transform='translateY(-3px)';q('#pet').querySelector('.book').setAttribute('opacity','1')}
+  else if(T.mode==='break'){b.style.transform='rotate(-4deg)';q('#pet').querySelector('.book').setAttribute('opacity','.3')}
+  else{b.style.transform='none';q('#pet').querySelector('.book').setAttribute('opacity','.9')}
+}
+
+/* ---------- المهام ---------- */
+function paintTasks(){
+  var ul=q('#taskList');ul.innerHTML='';
+  D.tasks.forEach(function(t,i){
+    var li=el('li');
+    var cb=el('input');cb.type='checkbox';cb.checked=!!t.done;cb.style.width='20px';cb.style.height='20px';
+    cb.onchange=function(){t.done=cb.checked;save();paintTasks();paintStats()};
+    var sp=el('div','t'+(t.done?' done':''),t.name);
+    var bd=el('span','badge',fmt(t.min)+' د');
+    var x=el('button','danger sm','حذف');
+    x.onclick=function(){D.tasks.splice(i,1);save();paintTasks();paintStats()};
+    li.appendChild(cb);li.appendChild(sp);li.appendChild(bd);li.appendChild(x);
+    ul.appendChild(li);
+  });
+  q('#planCount').textContent=D.tasks.length+' مهمة';
+  q('#planEmpty').classList.toggle('hide',D.tasks.length>0);
+}
+q('#addTask').onclick=function(){
+  var n=(q('#taskName').value||'').trim(),m=parseFloat(q('#taskMin').value)||0;
+  if(!n){q('#taskErr').textContent='اكتب اسم المهمة.';return}
+  if(!(m>0)){q('#taskErr').textContent='اكتب تقدير بالدقايق (أكبر من صفر).';return}
+  q('#taskErr').textContent='';
+  D.tasks.push({name:n,min:m,done:false});save();
+  q('#taskName').value='';q('#taskMin').value='';
+  paintTasks();paintStats();toast('اتضافت');
+};
+
+/* ---------- الإحصائيات ---------- */
+function paintStats(){
+  var d=day();
+  q('#kMin').textContent=fmt(d.min);
+  q('#kSes').textContent=fmt(d.ses);
+  q('#kDone').textContent=D.tasks.filter(function(t){return t.done}).length;
+  q('#streak').textContent='سلسلة: '+(D.streak||0)+' يوم';
+  var bars=q('#bars');bars.innerHTML='';
+  var max=1,vals=[];
+  for(var i=6;i>=0;i--){
+    var dt=new Date();dt.setDate(dt.getDate()-i);
+    var k=dt.getFullYear()+'-'+(dt.getMonth()+1)+'-'+dt.getDate();
+    var v=(D.days[k]&&D.days[k].min)||0;
+    if(v>max)max=v;
+    vals.push({v:v,l:dt.toLocaleDateString('ar-EG',{weekday:'short'})});
+  }
+  vals.forEach(function(o){
+    var col=el('div');
+    col.style.cssText='flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end';
+    var bar=el('div');
+    bar.style.cssText='width:100%;border-radius:8px 8px 0 0;background:'+(o.v?'var(--brand)':'#e9e2d3')+';height:'+Math.max(6,Math.round(o.v/max*90))+'%';
+    bar.title=fmt(o.v)+' دقيقة';
+    var lab=el('span',null,o.l);lab.style.cssText='font-size:11px;color:var(--muted)';
+    col.appendChild(bar);col.appendChild(lab);bars.appendChild(col);
+  });
+  q('#reportBox').textContent=report();
+}
+function report(){
+  var d=day();
+  var done=D.tasks.filter(function(t){return t.done});
+  var lines=[];
+  lines.push('تقرير رفيق — '+new Date().toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'}));
+  lines.push('تركيز: '+fmt(d.min)+' دقيقة في '+d.ses+' جلسة');
+  lines.push('مهام خلصت: '+done.length+' من '+D.tasks.length);
+  if(done.length)lines.push(done.map(function(t){return '• '+t.name}).join('\n'));
+  lines.push('سلسلة الأيام: '+(D.streak||0));
+  return lines.join('\n');
+}
+q('#copyReport').onclick=function(){
+  var t=report();
+  if(navigator.clipboard)navigator.clipboard.writeText(t);
+  toast('اتنسخ');
+};
+q('#waReport').onclick=function(){
+  window.open('https://wa.me/?text='+encodeURIComponent(report()),'_blank');
+};
+q('#csvBtn').onclick=function(){
+  var rows=[['اليوم','دقايق التركيز','الجلسات']];
+  Object.keys(D.days).sort().forEach(function(k){rows.push([k,D.days[k].min,D.days[k].ses])});
+  var csv='\ufeff'+rows.map(function(r){return r.join(',')}).join('\n');
+  var a=document.createElement('a');
+  a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);
+  a.download='rafeek.csv';document.body.appendChild(a);a.click();a.remove();
+};
+
+/* ---------- الإعدادات ---------- */
+function paintSet(){
+  q('#setWork').value=D.work;q('#setBreak').value=D.brk;q('#setName').value=D.name;
+  q('#setSound').value=String(D.sound);
+  q('#brandName').textContent=D.name;
+}
+q('#saveSet').onclick=function(){
+  var w=parseFloat(q('#setWork').value),b=parseFloat(q('#setBreak').value);
+  if(!(w>0)||!(b>0)){toast('المدد لازم أرقام أكبر من صفر');return}
+  D.work=w;D.brk=b;D.name=(q('#setName').value||'').trim()||'رفيق';D.sound=+q('#setSound').value;
+  save();paintSet();pause();setMode('work');toast('اتحفظ');
+};
+q('#wipeBtn').onclick=function(){
+  if(!confirm('هتمسح كل حاجة على الجهاز ده. متأكد؟'))return;
+  try{localStorage.removeItem(KEY)}catch(e){}
+  D={name:'رفيق',work:25,brk:5,sound:1,tasks:[],days:{},streak:0,lastDay:''};
+  pause();setMode('work');paintTasks();paintStats();paintSet();toast('اتمسح');
+};
+
+/* ---------- التبويبات ---------- */
+var TABS=[['focus','#view-focus'],['plan','#view-plan'],['stats','#view-stats'],['settings','#view-settings']];
+Array.prototype.forEach.call(document.querySelectorAll('#tabs button'),function(b){
+  b.onclick=function(){
+    Array.prototype.forEach.call(document.querySelectorAll('#tabs button'),function(x){x.classList.remove('on')});
+    b.classList.add('on');
+    TABS.forEach(function(t){q(t[1]).classList.toggle('hide',t[0]!==b.dataset.tab)});
+    if(b.dataset.tab==='stats')paintStats();
+    window.scrollTo(0,0);
+  };
+});
+
+load();paintSet();paintTasks();paintStats();setMode('work');paintTimer();
+window.__rafeek={D:D,report:report,start:start,pause:pause,setMode:setMode,day:day,todayKey:todayKey};
+})();
+</script>
+<script src="license-lite.js"></script>
+<script>Lic.init({product:"rafeek",trialDays:7});</script>
+</body>
+</html>
