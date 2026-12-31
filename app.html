@@ -163,7 +163,7 @@ ul.tasks .t.done{text-decoration:line-through;color:var(--muted)}
       <div class="row">
         <button class="ghost sm" id="copyReport">انسخ التقرير</button>
         <button class="ghost sm" id="waReport">ابعته على واتساب</button>
-        <button class="ghost sm" id="csvBtn">نزّل CSV</button>
+        <button class="ghost sm" id="csvBtn" data-export>نزّل CSV</button>
       </div>
       <p class="hint" id="reportBox" style="white-space:pre-line;background:#fbf8f1;border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:10px"></p>
     </div>
@@ -410,7 +410,7 @@ load();paintSet();paintTasks();paintStats();setMode('work');paintTimer();
 window.__rafeek={D:D,report:report,start:start,pause:pause,setMode:setMode,day:day,todayKey:todayKey};
 })();
 </script>
-<script src="license-lite.js"></script>
+<script src="license-lite-v2.js"></script>
 <script>Lic.init({product:"rafeek",trialDays:7});</script>
 </body>
 </html>
